@@ -1,6 +1,6 @@
 # Ticket4U 
 
-Hệ thống đặt vé theo kiến trúc DDD, sử dụng Spring Boot, MySQL, Redis, ...
+Hệ thống đặt vé giải quyết bài toán **trừ âm kho** trong môi trường phân tán, lượng request đồng thời cao.
 
 ## Cài đặt và chạy
 
