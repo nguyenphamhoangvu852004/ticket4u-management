@@ -9,3 +9,5 @@ environment/prometheus-default-data/data
 environment/grafana-default-data
 .codegraph
 vegeta
+ticket4.log
+ticket4.pid

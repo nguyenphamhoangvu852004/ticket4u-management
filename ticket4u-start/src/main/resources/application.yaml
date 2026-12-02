@@ -8,7 +8,7 @@ spring:
   application:
     name: ticket4u-start
   datasource:
-    url: jdbc:mysql://localhost:3307/vetautet?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3307/ticket4u?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
     username: root
     password: defaultpassword
     driver-class-name: com.mysql.cj.jdbc.Driver

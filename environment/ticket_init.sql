@@ -1,9 +1,9 @@
-CREATE DATABASE IF NOT EXISTS vetautet
+CREATE DATABASE IF NOT EXISTS ticket4u
     DEFAULT CHARSET = utf8mb4
     COLLATE = utf8mb4_unicode_ci;
 
 -- 1. ticket table
-CREATE TABLE IF NOT EXISTS `vetautet`.`ticket` (
+CREATE TABLE IF NOT EXISTS `ticket4u`.`ticket` (
      `id` BIGINT(20)  NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
     `name` VARCHAR(50) NOT NULL COMMENT 'ticket name',
     `desc` TEXT COMMENT 'ticket description',
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS `vetautet`.`ticket` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'ticket table';
 
 -- 2. ticket detail (item) table
-CREATE TABLE IF NOT EXISTS `vetautet`.`ticket_item` (
+CREATE TABLE IF NOT EXISTS `ticket4u`.`ticket_item` (
     `id` BIGINT(20)  NOT NULL AUTO_INCREMENT COMMENT 'Primary key',
     `name` VARCHAR(50) NOT NULL COMMENT 'Ticket title',
     `description` TEXT COMMENT 'Ticket description',
@@ -42,13 +42,13 @@ CREATE TABLE IF NOT EXISTS `vetautet`.`ticket_item` (
 
 -- INSERT MOCK DATA
 -- Insert data into `ticket` table
-INSERT INTO `vetautet`.`ticket` (`name`, `desc`, `start_time`, `end_time`, `status`, `updated_at`, `created_at`)
+INSERT INTO `ticket4u`.`ticket` (`name`, `desc`, `start_time`, `end_time`, `status`, `updated_at`, `created_at`)
 VALUES
     ('Đợt Mở Bán Vé Ngày 12/12', 'Sự kiện mở bán vé đặc biệt cho ngày 12/12', '2024-12-12 00:00:00', '2024-12-12 23:59:59', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
     ('Đợt Mở Bán Vé Ngày 01/01', 'Sự kiện mở bán vé cho ngày đầu năm mới 01/01', '2025-01-01 00:00:00', '2025-01-01 23:59:59', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- Insert data into `ticket_item` table corresponding to each event in `ticket` table
-INSERT INTO `vetautet`.`ticket_item` (`name`, `description`, `stock_initial`, `stock_available`, `is_stock_prepared`, `price_original`, `price_flash`, `sale_start_time`, `sale_end_time`, `status`, `activity_id`, `updated_at`, `created_at`)
+INSERT INTO `ticket4u`.`ticket_item` (`name`, `description`, `stock_initial`, `stock_available`, `is_stock_prepared`, `price_original`, `price_flash`, `sale_start_time`, `sale_end_time`, `status`, `activity_id`, `updated_at`, `created_at`)
 VALUES
     -- Ticket items for the 12/12 event
     ('Vé Sự Kiện 12/12 - Hạng Phổ Thông', 'Vé phổ thông cho sự kiện ngày 12/12', 1000, 1000, 0, 100000, 10000, '2024-12-12 00:00:00', '2024-12-12 23:59:59', 1, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
@@ -59,4 +59,42 @@ VALUES
     ('Vé Sự Kiện 01/01 - Hạng VIP', 'Vé VIP cho sự kiện ngày 01/01', 1000, 1000, 0, 200000, 15000, '2025-01-01 00:00:00', '2025-01-01 23:59:59', 1, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 
+-- 3 Order Table
+CREATE TABLE IF NOT EXISTS `ticket4u`.`ticket_order_202502` (
+    id INT(8) NOT NULL AUTO_INCREMENT COMMENT 'Unique ticket sales ID',
+    order_number VARCHAR(50) NOT NULL COMMENT 'Unique order number',
+    total_amount DECIMAL(10,3) NOT NULL COMMENT 'Total payment amount',
+    terminal_id VARCHAR(20) NOT NULL COMMENT 'ID of the sales terminal',
+    order_date TIMESTAMP NOT NULL COMMENT 'Date and time of the ticket purchase',
+    order_notes VARCHAR(100) NULL DEFAULT 'None' COMMENT 'Additional notes for the order',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Timestamp of the last update',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Creation timestamp',
+    PRIMARY KEY (id) USING BTREE,
+    UNIQUE KEY order_number (order_number),
+    KEY order_date (order_date)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'order table';
 
+-- insert data: Tạo đơn hàng
+INSERT INTO `ticket4u`.`ticket_order_202502` (order_number, total_amount, terminal_id, order_date, order_notes)
+VALUES ('ORD2025020001', 5.600, 'POS001', '2025-02-28 10:00:00', 'Family trip');
+
+-- 4. order detail table
+CREATE TABLE IF NOT EXISTS `ticket4u`.`ticket_order_details_202502` (
+    id INT(8) NOT NULL AUTO_INCREMENT COMMENT 'Unique ticket sales ID',
+    ticket_item_id BIGINT(20) NOT NULL COMMENT 'ticket detail ID',
+    order_number VARCHAR(50) NOT NULL COMMENT 'Reference to the order number',
+    passenger_name VARCHAR(100) NOT NULL COMMENT 'Passenger full name',
+    passenger_id VARCHAR(20) NOT NULL COMMENT 'National ID or passport number',
+    departure_station VARCHAR(10) NOT NULL COMMENT 'Departure station code (e.g., SGN)',
+    arrival_station VARCHAR(10) NOT NULL COMMENT 'Arrival station code (e.g., HAN)',
+    departure_time DATETIME NOT NULL COMMENT 'Train departure time',
+    seat_class ENUM('Economy', 'Business', 'First') NOT NULL COMMENT 'Seat class type',
+    seat_number VARCHAR(10) NOT NULL COMMENT 'Seat number',
+    ticket_price DECIMAL(10,3) NOT NULL COMMENT 'Price of the individual ticket',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Timestamp of the last update',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Creation timestamp',
+    PRIMARY KEY (id) USING BTREE,
+    -- FOREIGN KEY (order_number) REFERENCES ticket_order_202502(order_number) ON DELETE CASCADE,
+    KEY order_number (order_number),
+    KEY ticket_item_id (ticket_item_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'order table';
