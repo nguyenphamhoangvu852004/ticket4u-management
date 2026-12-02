@@ -1,43 +1,56 @@
 #!/usr/bin/env bash
 
 COMPOSE_FILE="./environment/docker-compose-dev.yaml"
+LOG_FILE="./ticket4.log"
+PID_FILE="./ticket4.pid"
 
-logInfo(){
-  echo "$(date +"%Y-%m-%d %H:%M:%S") [INFO] [$1]"
-}
+checkDependency(){
+    local cmd="$1"
+    local name="$2"
 
-logError() {
-  echo "$(date +"%Y-%m-%d %H:%M:%S") [ERROR] [$1]" >&2
+    local bin
+    if ! bin=$(command -v "$cmd" 2>/dev/null); then
+      echo "$name is not installed or not in PATH. Aborting."
+      return 1
+    fi
+
+    local version
+    version=$("$bin" --version 2>&1 | head -n 1)
+    echo "$name: $bin | $version"
+    return 0
 }
 
 up(){
-  CURRENT_JAVA_DIR=$(which java)
-  CURRENT_JAVA_VERSION=$($CURRENT_JAVA_DIR --version | head -n 1)
-
-  logInfo "Validating Java bin: $CURRENT_JAVA_DIR | version: $CURRENT_JAVA_VERSION"
-
-  # Maven
-  CURRENT_MAVEN_DIR=$(which mvn)
-  CURRENT_MAVEN_VERSION=$($CURRENT_MAVEN_DIR --version | head -n 1)
-  logInfo "Validating Maven bin: $CURRENT_MAVEN_DIR | version: $CURRENT_MAVEN_VERSION"
-
-  # Docker
-  CURRENT_DOCKER_DIR=$(which docker)
-  CURRENT_DOCKER_VERSION=$($CURRENT_DOCKER_DIR --version | head -n 1)
-  logInfo "Validating Docker bin: $CURRENT_DOCKER_DIR | version: $CURRENT_DOCKER_VERSION"
-
-  # Run Docker Compose
+  checkDependency java  "Java"  || return 1
+  checkDependency mvn   "Maven" || return 1
+  checkDependency docker "Docker" || return 1
   docker compose -f $COMPOSE_FILE up -d
+  echo "Stating Spring Boot application... "
+  sleep 2
+  nohup bash mvn spring-boot:run -pl ./ticket4u-start > $LOG_FILE 2>&1 &
+  echo $! > $PID_FILE
+  echo "Applications started"
   return 0
 }
 
 down(){
   docker compose -f $COMPOSE_FILE stop
-  return 0
+    pkill -f "mvn spring-boot:run.*ticket4u-start" 2>/dev/null
+    pkill -f "ticket4u-start.*java" 2>/dev/null
+    rm -f "$PID_FILE"
+    echo "Applications stopped"
+    return 0
 }
 
-remove(){
+uninstall(){
+  echo "Uninstalling infrastructures..."
   docker compose -f $COMPOSE_FILE down -v
+  echo "Uninstalling application..."
+  if [[ -f "$PID_FILE" ]]; then
+    kill $(cat "$PID_FILE") 2>/dev/null
+  fi
+  bash cd ~ && rm -rf ~/ticket4u-management
+  echo "Done"
   return 0
 }
 
@@ -64,33 +77,26 @@ listCommand=$@
 for item in "$listCommand"; do
   case $item in
     --help|-h)
-      helpPanel 
-      ;;
-    --stop|-s)
-      down
-      echo "Applications stopped"
-      ;;
+      helpPanel ;;
+    --stop|-s) down ;;
     --uninstall|-u)
-      read -r -p "This will remove all ticket4u containers and volumes. Continue? [y/N] " answer
+      read -r -p "This will uninstall all ticket4u containers and volumes. Continue? [y/N] " answer
       case $answer in
-        y|Y)
-          remove 
-          ;;
-        n|N)
-          echo "Nothing changes"
-          ;;
-        *)
-          echo "Nothing changes"
-          ;;
+        y|Y) uninstall ;;
+        *) echo "Aborted." ;;
       esac
       ;;
-    --restart|-r)
+     --restart|-r)
+          down
+          up
+          ;;
+      "")
       up
-      echo "Applications restarted"
       ;;
-    *)
-      up
-      echo "Applications started"
+     *)
+      echo "Unknown option: $item" >&2
+      helpPanel
+      exit 1
       ;;
   esac
 done
