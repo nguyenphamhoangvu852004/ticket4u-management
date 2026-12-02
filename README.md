@@ -8,10 +8,9 @@ Hệ thống đặt vé theo kiến trúc DDD, sử dụng Spring Boot, MySQL, R
 <summary>Linux</summary>
 
 #### Yêu cầu
-
-- Bash shell
 - Git
-- JDK 21
+- Bash shell
+- JDK 21+
 - Maven
 - Docker Engine và Docker Compose v2 (`docker compose`)
 
@@ -23,34 +22,21 @@ Hệ thống đặt vé theo kiến trúc DDD, sử dụng Spring Boot, MySQL, R
 cd ~ && git clone -b main https://github.com/nguyenphamhoangvu852004/ticket4u-management.git && cd ticket4u-management
 ```
 
-2. Cấp quyền và setup cơ sở hạ tầng 
+2. Cấp quyền và thực thi chương trình  
 
 ```bash
 chmod +x ./t4u && ./t4u
 ```
-
-3. Chạy ứng dụng Spring Boot:
-
-```bash
-mvn spring-boot:run -pl ticket4u-start/
-```
-
 Ứng dụng lắng nghe tại `http://localhost:8081`.
 
-Script `t4u` kiểm tra các lệnh Java, Maven và Docker có sẵn, sau đó dùng Docker Compose để khởi động MySQL, Redis và các dịch vụ monitoring/logging ở chế độ nền. Mặc định MySQL và Redis lần lượt được ánh xạ ra cổng `3307` và `6380` trên máy host.
-
-
-### Quản lý cơ sở hạ tầng
+### Quản lý ứng dụng
 
 ```bash
-./t4u --stop        # Dừng các container, giữ lại dữ liệu
+./t4u --stop        # Dừng các dịch vụ và spring application, giữ lại dữ liệu
 ./t4u --restart     # Khởi động lại các dịch vụ
-./t4u --uninstall   # Xóa container và Docker volume
-./t4u --help        # Xem trợ giúp
+./t4u --uninstall   # Xóa containers, docker volumes, pid, logs và folder spring application
+./t4u --help        # Xem đầy đủ trợ giúp
 ```
-
-Lệnh `--uninstall` sẽ hỏi xác nhận trước khi xóa. Chạy từng tùy chọn riêng lẻ.
-
 </details>
 
 <details>
