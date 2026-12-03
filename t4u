@@ -1,102 +1,162 @@
 #!/usr/bin/env bash
 
-COMPOSE_FILE="./environment/docker-compose-dev.yaml"
-LOG_FILE="./ticket4.log"
-PID_FILE="./ticket4.pid"
+set -Eeuo pipefail
 
-checkDependency(){
-    local cmd="$1"
-    local name="$2"
+# Resolve paths relative to this script so it works from any current directory.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+COMPOSE_FILE="$SCRIPT_DIR/environment/docker-compose-dev.yaml"
+INIT_SQL="$SCRIPT_DIR/environment/ticket_init.sql"
+LOG_FILE="$SCRIPT_DIR/ticket4.log"
+PID_FILE="$SCRIPT_DIR/ticket4.pid"
 
-    local bin
-    if ! bin=$(command -v "$cmd" 2>/dev/null); then
-      echo "$name is not installed or not in PATH. Aborting."
+MYSQL_SERVICE="mysql"
+MYSQL_ROOT_PASSWORD="defaultpassword"
+MYSQL_DATABASE="ticket4u"
+MYSQL_READY_TIMEOUT=120
+
+compose() {
+  # Match the Compose project name used by the existing environment stack.
+  # This also keeps Compose paths relative to the environment/ compose directory.
+  docker compose --project-name environment -f "$COMPOSE_FILE" "$@"
+}
+
+checkDependency() {
+  local cmd="$1"
+  local name="$2"
+  local bin
+
+  if ! bin=$(command -v "$cmd" 2>/dev/null); then
+    echo "$name is not installed or not in PATH. Aborting." >&2
+    return 1
+  fi
+
+  local version
+  version=$("$bin" --version 2>&1 | head -n 1)
+  echo "$name: $bin | $version"
+}
+
+waitForMySQL() {
+  local deadline=$((SECONDS + MYSQL_READY_TIMEOUT))
+  echo "Waiting for MySQL to become ready..."
+
+  until compose exec -T -e "MYSQL_PWD=$MYSQL_ROOT_PASSWORD" \
+    "$MYSQL_SERVICE" mysqladmin --user=root --host=127.0.0.1 ping --silent >/dev/null 2>&1; do
+    if (( SECONDS >= deadline )); then
+      echo "MySQL did not become ready within ${MYSQL_READY_TIMEOUT}s." >&2
       return 1
     fi
+    sleep 2
+  done
 
-    local version
-    version=$("$bin" --version 2>&1 | head -n 1)
-    echo "$name: $bin | $version"
+  echo "MySQL is ready."
+}
+
+initializeDatabaseIfNeeded() {
+  local initialized
+
+  # ticket table is created by ticket_init.sql and is only queried for detection;
+  # never use the presence of the database alone because MySQL creates it on init.
+  initialized=$(compose exec -T -e "MYSQL_PWD=$MYSQL_ROOT_PASSWORD" \
+    "$MYSQL_SERVICE" mysql --user=root --host=127.0.0.1 --batch --skip-column-names \
+    --execute="SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${MYSQL_DATABASE}' AND table_name='ticket';")
+
+  if [[ "$initialized" == "1" ]]; then
+    echo "Database schema already exists; skipping ticket_init.sql."
     return 0
-}
-
-up(){
-  checkDependency java  "Java"  || return 1
-  checkDependency mvn   "Maven" || return 1
-  checkDependency docker "Docker" || return 1
-  docker compose -f $COMPOSE_FILE up -d
-  echo "Stating Spring Boot application... "
-  sleep 2
-  nohup bash mvn spring-boot:run -pl ./ticket4u-start > $LOG_FILE 2>&1 &
-  echo $! > $PID_FILE
-  echo "Applications started"
-  return 0
-}
-
-down(){
-  docker compose -f $COMPOSE_FILE stop
-    pkill -f "mvn spring-boot:run.*ticket4u-start" 2>/dev/null
-    pkill -f "ticket4u-start.*java" 2>/dev/null
-    rm -f "$PID_FILE"
-    echo "Applications stopped"
-    return 0
-}
-
-uninstall(){
-  echo "Uninstalling infrastructures..."
-  docker compose -f $COMPOSE_FILE down -v
-  echo "Uninstalling application..."
-  if [[ -f "$PID_FILE" ]]; then
-    kill $(cat "$PID_FILE") 2>/dev/null
   fi
-  bash cd ~ && rm -rf ~/ticket4u-management
-  echo "Done"
-  return 0
+
+  if [[ ! -r "$INIT_SQL" ]]; then
+    echo "Initialization SQL not found or unreadable: $INIT_SQL" >&2
+    return 1
+  fi
+
+  echo "First run detected; applying ticket_init.sql..."
+  if ! compose exec -T -e "MYSQL_PWD=$MYSQL_ROOT_PASSWORD" \
+    "$MYSQL_SERVICE" mysql --user=root --host=127.0.0.1 < "$INIT_SQL"; then
+    echo "Database initialization failed; Spring Boot will not be started." >&2
+    return 1
+  fi
+  echo "Database initialization completed."
+}
+
+up() {
+  checkDependency java "Java"
+  checkDependency mvn "Maven"
+  checkDependency docker "Docker"
+
+  compose up -d
+  waitForMySQL
+  initializeDatabaseIfNeeded
+
+  echo "Starting Spring Boot application..."
+  nohup mvn -f "$SCRIPT_DIR/pom.xml" spring-boot:run -pl ticket4u-start \
+    > "$LOG_FILE" 2>&1 &
+  echo $! > "$PID_FILE"
+  echo "Application started. Logs: $LOG_FILE"
+}
+
+down() {
+  compose stop
+  pkill -f "mvn.*spring-boot:run.*ticket4u-start" 2>/dev/null || true
+  pkill -f "ticket4u-start.*java" 2>/dev/null || true
+  rm -f "$PID_FILE"
+  echo "Applications stopped."
+}
+
+uninstall() {
+  echo "Uninstalling infrastructure and deleting persisted data..."
+  compose down -v
+  if [[ -f "$PID_FILE" ]]; then
+    kill "$(cat "$PID_FILE")" 2>/dev/null || true
+    rm -f "$PID_FILE"
+  fi
+  echo "Done."
 }
 
 helpPanel() {
   cat <<EOF
 Usage: $(basename "$0") [OPTION]
 
-Manage the ticket4u local environment (docker compose).
+Manage the Ticket4U local environment (Docker Compose).
 
 Options:
-  (no option)         Start all containers (same as --restart)
-  --restart, -r       Start/restart all containers
-  --stop, -s          Stop all containers (data is kept)
-  --uninstall, -u     Remove containers and volumes (DATA WILL BE LOST)
+  (no option)         Start services, initialize MySQL on first run, and run app
+  --restart, -r       Stop and start services and application
+  --stop, -s          Stop services and application; keep data
+  --uninstall, -u     Remove containers and persisted data (DATA WILL BE LOST)
   --help, -h          Show this help message
-
-Examples:
-  $(basename "$0")             # start environment
-  $(basename "$0") --stop | -s      # stop environment
 EOF
 }
 
-listCommand=$@
-for item in "$listCommand"; do
-  case $item in
-    --help|-h)
-      helpPanel ;;
+main() {
+  local option="${1:-}"
+  if (( $# > 1 )); then
+    echo "Only one option may be specified." >&2
+    helpPanel >&2
+    return 2
+  fi
+
+  case "$option" in
+    "") up ;;
+    --restart|-r)
+      down
+      up
+      ;;
     --stop|-s) down ;;
     --uninstall|-u)
-      read -r -p "This will uninstall all ticket4u containers and volumes. Continue? [y/N] " answer
-      case $answer in
+      read -r -p "This will delete persisted Ticket4U data. Continue? [y/N] " answer
+      case "$answer" in
         y|Y) uninstall ;;
         *) echo "Aborted." ;;
       esac
       ;;
-     --restart|-r)
-          down
-          up
-          ;;
-      "")
-      up
-      ;;
-     *)
-      echo "Unknown option: $item" >&2
-      helpPanel
-      exit 1
+    --help|-h) helpPanel ;;
+    *)
+      echo "Unknown option: $option" >&2
+      helpPanel >&2
+      return 2
       ;;
   esac
-done
+}
+
+main "$@"
