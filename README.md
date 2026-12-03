@@ -28,6 +28,7 @@ cd ~ && git clone -b main https://github.com/nguyenphamhoangvu852004/ticket4u-ma
 chmod +x ./t4u && ./t4u
 ```
 Ứng dụng lắng nghe tại `http://localhost:8081`.
+Swagger UI: `http://localhost:8081/swagger-ui/index.html#/`.
 
 ### Quản lý ứng dụng
 
