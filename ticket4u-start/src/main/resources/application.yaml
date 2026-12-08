@@ -33,12 +33,11 @@ spring:
       password: ""
       lettuce:
         pool:
-          enabled: false
-#              pool:  # Coonection Pool setting
+#          enabled: false
           max-active: 10  # Maximun number of active connections in the pool (uses -1 for no limit)
           max-idle: 5 # Maximum number of idle connections in the pool
           min-idle: 5 # Minimum number of idle connections in the pool
-#          max-wait: -1ms # Maximum wat time to get a connection from the pool (uses -1 for no limt)
+          max-wait: -1ms # Maximum wat time to get a connection from the pool (uses -1 for no limt)
       connect-timeout: 30000
 #  threads:
 #    virtual:
