@@ -2,7 +2,6 @@
 .vscode
 *.iml
 target/
-benchmark
 *.bkp
 environment/mysql-default-data
 environment/prometheus-default-data/data
