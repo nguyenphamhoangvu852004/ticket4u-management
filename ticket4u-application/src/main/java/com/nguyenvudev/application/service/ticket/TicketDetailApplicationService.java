@@ -9,4 +9,9 @@ public interface TicketDetailApplicationService {
     TicketDetailDTO getTicketDetailById(Long ticketId, Long version);
 
     boolean orderTicketByUser(Long ticketId);
+
+
+    TicketDetailDTO getTicketDetailByIdWithCache(Long ticketId);
+
+    TicketDetailDTO getTicketDetailByIdWithNoCache(Long ticketId);
 }
