@@ -3,7 +3,7 @@ services:
     image: mysql:8.0
     container_name: ticket4u-mysql
     ports:
-      - 3307:3306
+      - "3307:3306"
     environment:
       - MYSQL_ROOT_PASSWORD=defaultpassword
     volumes:
@@ -34,7 +34,7 @@ services:
     restart: always
     command: redis-server --appendonly yes
     ports:
-      - 6380:6379
+      - "6380:6379"
     networks:
       - monitoring
 
@@ -44,7 +44,7 @@ services:
     restart: always
     command: redis-server --appendonly yes --slaveof redis-master 6379
     ports:
-      - 6381:6379
+      - "6381:6379"
     networks:
       - monitoring
 
@@ -54,7 +54,7 @@ services:
     restart: always
     command: redis-server --appendonly yes --slaveof redis-master 6379
     ports:
-      - 6382:6379
+      - "6382:6379"
     networks:
       - monitoring
 
@@ -66,7 +66,7 @@ services:
     volumes:
       - ./sentinel/sentinel1.conf:/etc/redis/sentinel.conf
     ports:
-      - 26380:26379
+      - "26380:26379"
     networks:
       - monitoring
 
@@ -78,7 +78,7 @@ services:
     volumes:
       - ./sentinel/sentinel2.conf:/etc/redis/sentinel.conf
     ports:
-      - 26381:26379
+      - "26381:26379"
     networks:
       - monitoring
 
@@ -90,7 +90,7 @@ services:
     volumes:
       - ./sentinel/sentinel3.conf:/etc/redis/sentinel.conf
     ports:
-      - 26382:26379
+      - "26382:26379"
     networks:
       - monitoring
 
@@ -98,7 +98,7 @@ services:
     image: prom/prometheus:main
     container_name: ticket4u-prometheus
     ports:
-      - 9090:9090
+      - "9090:9090"
     volumes:
       - ./prometheus-default-data/prometheus.yml:/etc/prometheus/prometheus.yml
       - ./prometheus-default-data/data:/prometheus
@@ -106,12 +106,22 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - monitoring
+    depends_on:
+      init_prometheus:
+        condition: service_completed_successfully
+
+  init_prometheus:
+    image: prom/prometheus:main
+    user: root
+    entrypoint: ["/bin/sh", "-c", "chown -R 65534:65534 /prometheus"]
+    volumes:
+      - ./prometheus-default-data/data:/prometheus
 
   grafana:
     image: grafana/grafana:11.0.0
     container_name: ticket4u-grafana
     ports:
-      - 3000:3000
+      - "3000:3000"
     volumes:
       - ./grafana-default-data:/var/lib/grafana
     environment:
@@ -122,13 +132,24 @@ services:
       - GF_LOG_FILTERS=alerting.notifier.slack:debug alermanager:debug ngalert:debug
     networks:
       - monitoring
+    depends_on:
+      init_prometheus:
+        condition: service_completed_successfully
+
+  init_grafana:
+    image: grafana/grafana:11.0.0
+    user: root
+    entrypoint: ["/bin/sh", "-c", "chown -R 472:0 /var/lib/grafana"]
+    volumes:
+      - ./grafana-default-data:/var/lib/grafana
+
 
   node-exporter:
     image: prom/node-exporter:latest
     container_name: ticket4u-node-exporter
     restart: unless-stopped
     ports:
-      - 9100:9100
+      - "9100:9100"
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
@@ -146,7 +167,7 @@ services:
     container_name: ticket4u-mysql-exporter
     restart: unless-stopped
     ports:
-      - 9104:9104
+      - "9104:9104"
     volumes:
       - ./mysql-exporter/.my.cnf:/etc/mysql/.my.cnf
     command:
@@ -166,7 +187,7 @@ services:
     container_name: ticket4u-redis-exporter
     restart: unless-stopped
     ports:
-      - 9121:9121
+      - "9121:9121"
     command:
       - '--redis.addr=redis://redis-master:6379'
     networks:
@@ -212,7 +233,7 @@ services:
     environment:
       - "ELASTICSEARCH_HOSTS=http://ticket4u-elasticsearch:9200"
     ports:
-      - 5601:5601
+      - "5601:5601"
     networks:
       - monitoring
 
