@@ -1,0 +1,92 @@
+<mxfile host="Electron">
+  <diagram id="ticket4u-overview" name="Tổng quan kiến trúc">
+    <mxGraphModel dx="1607" dy="958" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=26;fontStyle=1;fontColor=#172B4D;" value="TICKET4U · KIẾN TRÚC TỔNG THỂ" vertex="1">
+          <mxGeometry height="42" width="900" x="40" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontColor=#52637A;" value="Ứng dụng Spring Boot dạng modular monolith · một tiến trình, chia module theo trách nhiệm" vertex="1">
+          <mxGeometry height="28" width="1100" x="42" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="runtime" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F6F8FC;strokeColor=#7890B2;strokeWidth=2;fontSize=17;fontStyle=1;fontColor=#253858;verticalAlign=top;spacingTop=14;spacingLeft=18;" value="RUNTIME  ·  ticket4u-start  ·  Spring Boot  ·  HTTP :8081" vertex="1">
+          <mxGeometry height="590" width="760" x="330" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#E9F3FF;strokeColor=#4C8DCE;strokeWidth=2;fontSize=16;fontColor=#172B4D;spacing=12;" value="&lt;b&gt;Người dùng / Client&lt;/b&gt;&lt;br&gt;Gọi REST API qua HTTP&lt;br&gt;&lt;font color=&quot;#52637A&quot;&gt;Xem thông tin vé · đặt vé&lt;/font&gt;" vertex="1">
+          <mxGeometry height="120" width="240" x="40" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="k6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#F2ECFF;strokeColor=#9270C7;strokeWidth=2;fontSize=16;fontColor=#34245C;spacing=12;" value="&lt;b&gt;k6 / JMeter&lt;/b&gt;&lt;br&gt;Tạo tải kiểm thử&lt;br&gt;&lt;font color=&quot;#52637A&quot;&gt;Spike vào API đặt vé&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="240" x="40" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="controller" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E8F5E9;strokeColor=#53A66B;strokeWidth=2;fontSize=15;fontColor=#173B25;spacing=12;" value="&lt;b&gt;1 · Controller&lt;/b&gt;&lt;br&gt;ticket4u-controller&lt;br&gt;&lt;br&gt;GET /tickets/{ticketId}&lt;br&gt;GET /orders/{ticketId}/{quantity}" vertex="1">
+          <mxGeometry height="170" width="205" x="365" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="application" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF4D6;strokeColor=#D6A63B;strokeWidth=2;fontSize=15;fontColor=#4A3810;spacing=12;" value="&lt;b&gt;2 · Application&lt;/b&gt;&lt;br&gt;ticket4u-application&lt;br&gt;&lt;br&gt;Điều phối use case&lt;br&gt;TicketDetailApplicationService&lt;br&gt;TicketOrderApplicationService" vertex="1">
+          <mxGeometry height="170" width="225" x="610" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="domain" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FCE8E6;strokeColor=#D96B5F;strokeWidth=2;fontSize=15;fontColor=#54241E;spacing=12;" value="&lt;b&gt;3 · Domain&lt;/b&gt;&lt;br&gt;ticket4u-domain&lt;br&gt;&lt;br&gt;Ticket / TicketDetail&lt;br&gt;TicketOrderDomainService&lt;br&gt;Quy tắc nghiệp vụ tồn vé" vertex="1">
+          <mxGeometry height="170" width="190" x="875" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="infra" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#EDE7F6;strokeColor=#8666AE;strokeWidth=2;fontSize=15;fontColor=#33234A;spacing=14;align=left;" value="&lt;b&gt;4 · Infrastructure&lt;/b&gt;  ·  ticket4u-infrastructure&lt;br&gt;&lt;br&gt;RedisInfraService · RedisTemplate · Redisson&lt;br&gt;TicketDetailRepositoryImpl · TicketOrderRepositoryImpl&lt;br&gt;TicketDetailJPAMapper · TicketOrderJPAMapper (Spring Data JPA)" vertex="1">
+          <mxGeometry height="155" width="640" x="405" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#FFF0E6;strokeColor=#E58A45;strokeWidth=2;fontSize=15;fontColor=#5A341A;spacing=14;" value="&lt;b&gt;Redis&lt;/b&gt;  ·  :6380&lt;br&gt;&lt;br&gt;Cache tồn kho&lt;br&gt;TICKET:{id}:STOCK&lt;br&gt;&lt;br&gt;Lua script trừ tồn kho nguyên tử&lt;br&gt;Cache chi tiết vé / distributed lock" vertex="1">
+          <mxGeometry height="205" width="300" x="1170" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#E5F4F7;strokeColor=#45A0AE;strokeWidth=2;fontSize=15;fontColor=#163E45;spacing=14;" value="&lt;b&gt;MySQL&lt;/b&gt;  ·  :3307&lt;br&gt;&lt;br&gt;Database: ticket4u&lt;br&gt;&lt;br&gt;Nguồn dữ liệu vé / tồn kho&lt;br&gt;JPA repository đọc và cập nhật" vertex="1">
+          <mxGeometry height="155" width="300" x="1170" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="flow-title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontStyle=1;fontColor=#253858;" value="LUỒNG NGHIỆP VỤ CHÍNH" vertex="1">
+          <mxGeometry height="30" width="400" x="40" y="785" as="geometry" />
+        </mxCell>
+        <mxCell id="read-flow" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#F4F8FC;strokeColor=#9BAEC4;fontSize=14;fontColor=#253858;align=left;spacing=12;" value="&lt;b&gt;Xem chi tiết vé&lt;/b&gt;  Controller → Application → cache Redis (nếu miss: đọc MySQL rồi ghi cache) → trả DTO" vertex="1">
+          <mxGeometry height="72" width="700" x="40" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="order-flow" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#FFF7ED;strokeColor=#DEA46B;fontSize=14;fontColor=#553719;align=left;spacing=12;" value="&lt;b&gt;Đặt vé&lt;/b&gt;  Controller → Application → Redis Lua trừ tồn kho nguyên tử → Domain / JPA cập nhật MySQL → trả true / false" vertex="1">
+          <mxGeometry height="72" width="700" x="770" y="825" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=12;fontColor=#64748B;" value="Lưu ý: warmup hiện tại nạp tồn kho của ticketId = 4 khi ứng dụng khởi động. Đây là một ứng dụng nhiều module, không phải các microservice độc lập." vertex="1">
+          <mxGeometry height="28" width="1300" x="40" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="e-client" edge="1" parent="1" source="client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4C8DCE;strokeWidth=2;fontSize=12;fontColor=#344563;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="controller" value="HTTP :8081">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-k6" edge="1" parent="1" source="k6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#9270C7;strokeWidth=2;dashed=1;fontSize=12;fontColor=#5E4781;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="controller" value="HTTP spike">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ca" edge="1" parent="1" source="controller" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#77869A;strokeWidth=2;fontSize=12;fontColor=#52637A;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="application" value="Use case">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ad" edge="1" parent="1" source="application" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#77869A;strokeWidth=2;fontSize=12;fontColor=#52637A;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="domain" value="Nghiệp vụ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ai" edge="1" parent="1" source="application" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8666AE;strokeWidth=2;fontSize=12;fontColor=#5E4781;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="infra" value="Cache / persistence">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-di" edge="1" parent="1" source="domain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#D96B5F;strokeWidth=2;dashed=1;fontSize=12;fontColor=#8B3931;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="infra" value="Repository abstraction">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="505" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ir" edge="1" parent="1" source="infra" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E58A45;strokeWidth=2;fontSize=12;fontColor=#7B4A20;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="redis" value="Redis client / Lua">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1105" y="615" />
+              <mxPoint x="1105" y="382" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-im" edge="1" parent="1" source="infra" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#45A0AE;strokeWidth=2;fontSize=12;fontColor=#26656D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" target="mysql" value="Spring Data JPA / JDBC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
