@@ -3,7 +3,7 @@
 *.iml
 target/
 benchmark
-docs
+*.bkp
 environment/mysql-default-data
 environment/prometheus-default-data/data
 environment/grafana-default-data
