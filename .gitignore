@@ -11,3 +11,5 @@ environment/grafana-default-data
 vegeta
 ticket4.log
 ticket4.pid
+logs
+pids
