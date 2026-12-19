@@ -1,67 +1,41 @@
-# Ticket4U 
+# Ticket4U
 
-Hệ thống đặt vé giải quyết bài toán **trừ âm kho** trong môi trường phân tán, lượng request đồng thời cao.
+Hệ thống đặt vé được thiết kế để tránh trừ âm kho khi có nhiều yêu cầu đồng thời.
 
-## Cài đặt và chạy
+## Chạy nhanh trên Linux
 
-<details>
-<summary>Linux</summary>
-
-#### Yêu cầu
-- Git
-- Bash shell
-- JDK 21+
-- Maven
-- Docker Engine và Docker Compose v2 (`docker compose`)
-
-#### Khởi chạy
-
-1. Clone nhánh `main` và vào thư mục dự án:
+Cài đặt và khởi chạy bằng một lệnh:
 
 ```bash
-cd ~ && git clone -b main https://github.com/nguyenphamhoangvu852004/ticket4u-management.git && cd ticket4u-management
+curl -fsSL https://raw.githubusercontent.com/nguyenphamhoangvu852004/ticket4u-management/main/install.sh | bash
 ```
 
-2. Cấp quyền và thực thi chương trình  
+Máy cần có Git, Java 21+, Maven và Docker Compose v2. Lần chạy đầu sẽ tải mã nguồn, khởi động các dịch vụ và có thể mất vài phút. Mặc định dự án được đặt tại `~/ticket4u-management`.
 
-```bash
-chmod +x ./t4u && ./t4u
-```
-Ứng dụng lắng nghe tại `http://localhost:8081`.
-Swagger UI: `http://localhost:8081/swagger-ui/index.html#/`.
+Mở ứng dụng tại <http://localhost:8081>; Swagger UI tại <http://localhost:8081/swagger-ui/index.html#/>.
 
 ### Quản lý ứng dụng
 
 ```bash
-./t4u --stop        # Dừng các dịch vụ và spring application, giữ lại dữ liệu
-./t4u --restart     # Khởi động lại các dịch vụ
-./t4u --uninstall   # Xóa containers, docker volumes, pid, logs và folder spring application
-./t4u --help        # Xem đầy đủ trợ giúp
+cd ~/ticket4u-management
+./t4u --stop        # Dừng ứng dụng, giữ dữ liệu
+./t4u --restart     # Khởi động lại
+./t4u --uninstall   # Xóa containers và dữ liệu Docker
+./t4u --help        # Xem trợ giúp
 ```
-</details>
 
-<details>
-<summary>MacOS (Update later)</summary>
-</details>
+Muốn cài vào thư mục khác, đặt `TICKET4U_HOME` trước khi chạy lệnh cài đặt.
 
-<details>
-<summary>Window (Update later)</summary>
+## Kiến trúc
 
+<img width="395" height="539" alt="Sơ đồ kiến trúc Ticket4U" src="https://github.com/user-attachments/assets/ba74bbf2-da20-44b2-8eaa-0f6462922f4b" />
 
-</details>
+| Module | Trách nhiệm |
+|---|---|
+| `ticket4u-controller` | Nhận HTTP request và trả response. |
+| `ticket4u-application` | Điều phối use case và transaction. |
+| `ticket4u-domain` | Chứa mô hình và quy tắc nghiệp vụ. |
+| `ticket4u-infrastructure` | Tích hợp lưu trữ, cache và hệ thống ngoài. |
+| `ticket4u-start` | Cấu hình và khởi chạy Spring Boot. |
 
-> 📌 Đây là bản thiết kế lại từ dự án Ticket4u microservices trước đó: [ticket4u-deprecated](https://github.com/nguyenphamhoangvu852004/ticket4u).
-> Bản cũ gồm 3 service với 3 tech stack khác nhau; bản này tập trung vào thiết kế lấy domain làm trung tâm,
-> đảm bảo tính nhất quán dữ liệu khi có nhiều request đồng thời, và hiệu năng.
-
-# Architechture
-
-<img width="395" height="539" alt="image" src="https://github.com/user-attachments/assets/ba74bbf2-da20-44b2-8eaa-0f6462922f4b" />
-
-| Module | Trách nhiệm | Phụ thuộc |
-|---|---|---|
-| `ticket4u-controller` | Presentation Layer: tiếp nhận HTTP request, kiểm tra dữ liệu đầu vào, gọi use case và trả HTTP response. | `ticket4u-application` |
-| `ticket4u-application` | Application Layer: triển khai các use case, điều phối nghiệp vụ, quản lý transaction và phối hợp truy cập dữ liệu. | `ticket4u-domain`, `ticket4u-infrastructure` |
-| `ticket4u-domain` | Domain Layer: chứa entity, domain service và các quy tắc nghiệp vụ cốt lõi. | `ticket4u-infrastructure`, theo hướng phụ thuộc trong sơ đồ |
-| `ticket4u-infrastructure` | Infrastructure Layer: cung cấp repository và các thành phần kỹ thuật phục vụ lưu trữ dữ liệu, cache hoặc tích hợp hệ thống bên ngoài. | Các thư viện và công nghệ tương ứng |
-| `ticket4u-start` | Điểm khởi chạy ứng dụng Spring Boot, tập hợp các module và cấu hình dependency injection. | Các module cần thiết để chạy ứng dụng |
+Đây là bản thiết kế lại từ dự án [ticket4u-deprecated](https://github.com/nguyenphamhoangvu852004/ticket4u), tập trung vào tính nhất quán dữ liệu khi xử lý nhiều yêu cầu đồng thời.
