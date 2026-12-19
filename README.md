@@ -1,41 +1,70 @@
+[English](README.md) | [Tiếng Việt](docs/i18n/README_vi.md)
+
 # Ticket4U
 
-Hệ thống đặt vé được thiết kế để tránh trừ âm kho khi có nhiều yêu cầu đồng thời.
+A ticket booking system designed to prevent negative stock under concurrent requests.
 
-## Chạy nhanh trên Linux
+## Key Features
 
-Cài đặt và khởi chạy bằng một lệnh:
+- Ticket booking with concurrent request handling.
+- Stock management using atomic Redis operations.
+- Three application instances behind Nginx.
+- Performance testing with JMeter and k6.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/nguyenphamhoangvu852004/ticket4u-management/main/install.sh | bash
-```
+## Technology Stack
 
-Máy cần có Git, Java 21+, Maven và Docker Compose v2. Lần chạy đầu sẽ tải mã nguồn, khởi động các dịch vụ và có thể mất vài phút. Mặc định dự án được đặt tại `~/ticket4u-management`.
-
-Mở ứng dụng tại <http://localhost:8081>; Swagger UI tại <http://localhost:8081/swagger-ui/index.html#/>.
-
-### Quản lý ứng dụng
-
-```bash
-cd ~/ticket4u-management
-./t4u --stop        # Dừng ứng dụng, giữ dữ liệu
-./t4u --restart     # Khởi động lại
-./t4u --uninstall   # Xóa containers và dữ liệu Docker
-./t4u --help        # Xem trợ giúp
-```
-
-Muốn cài vào thư mục khác, đặt `TICKET4U_HOME` trước khi chạy lệnh cài đặt.
-
-## Kiến trúc
-
-<img width="395" height="539" alt="Sơ đồ kiến trúc Ticket4U" src="https://github.com/user-attachments/assets/ba74bbf2-da20-44b2-8eaa-0f6462922f4b" />
-
-| Module | Trách nhiệm |
+| Technology | Purpose |
 |---|---|
-| `ticket4u-controller` | Nhận HTTP request và trả response. |
-| `ticket4u-application` | Điều phối use case và transaction. |
-| `ticket4u-domain` | Chứa mô hình và quy tắc nghiệp vụ. |
-| `ticket4u-infrastructure` | Tích hợp lưu trữ, cache và hệ thống ngoài. |
-| `ticket4u-start` | Cấu hình và khởi chạy Spring Boot. |
+| Java 21, Spring Boot | Backend application |
+| Maven | Build and dependency management |
+| MySQL | Relational data storage |
+| Redis | Cache and atomic stock operations |
+| Kafka | Messaging infrastructure |
+| Nginx | Reverse proxy and load balancing |
+| Docker Compose | Infrastructure orchestration |
 
-Đây là bản thiết kế lại từ dự án [ticket4u-deprecated](https://github.com/nguyenphamhoangvu852004/ticket4u), tập trung vào tính nhất quán dữ liệu khi xử lý nhiều yêu cầu đồng thời.
+## Linux prerequisites
+
+- Git
+- JDK 21+
+- Maven
+- Docker Engine and Docker Compose v2
+- GNU Make
+
+## Run the project
+
+```bash
+git clone https://github.com/nguyenphamhoangvu852004/ticket4u-management.git
+cd ticket4u-management
+make deploy
+```
+
+Nginx runs in Docker Compose as one container on port 80. The application runs as 3 instances on the host, on ports 8081, 8082, and 8083.
+
+- Access the application through Nginx at <http://localhost>.
+
+### Manage the application
+
+```bash
+make deploy    # Build and run the system
+make turn-on   # Start the system
+make turn-off  # Stop the system
+```
+
+## API Documentation
+
+Explore the API and try requests in [Swagger UI](http://localhost:8081/swagger-ui/index.html#/) after starting the application.
+
+## Architecture
+
+<img width="395" height="539" alt="Ticket4U architecture diagram" src="https://github.com/user-attachments/assets/ba74bbf2-da20-44b2-8eaa-0f6462922f4b" />
+
+| Module | Responsibility |
+|---|---|
+| `ticket4u-controller` | Receives HTTP requests and returns responses. |
+| `ticket4u-application` | Coordinates use cases and transactions. |
+| `ticket4u-domain` | Contains the domain model and business rules. |
+| `ticket4u-infrastructure` | Integrates storage, caching, and external systems. |
+| `ticket4u-start` | Configures and launches Spring Boot. |
+
+This project redesigns [ticket4u-deprecated](https://github.com/nguyenphamhoangvu852004/ticket4u), with a focus on data consistency under concurrent requests.
