@@ -4,6 +4,16 @@
 
 A ticket booking system designed to prevent negative stock under concurrent requests.
 
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Linux prerequisites](#linux-prerequisites)
+- [Run the project](#run-the-project)
+  - [Manage the application](#manage-the-application)
+- [API Documentation](#api-documentation)
+- [Architecture](#architecture)
+
 ## Key Features
 
 - Ticket booking with concurrent request handling.

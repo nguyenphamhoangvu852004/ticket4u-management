@@ -4,6 +4,16 @@
 
 Hệ thống đặt vé được thiết kế để tránh trừ âm kho khi có nhiều yêu cầu đồng thời.
 
+## Mục lục
+
+- [Tính năng chính](#tính-năng-chính)
+- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
+- [Yêu cầu trên Linux](#yêu-cầu-trên-linux)
+- [Chạy dự án](#chạy-dự-án)
+  - [Quản lý ứng dụng](#quản-lý-ứng-dụng)
+- [Tài liệu API](#tài-liệu-api)
+- [Kiến trúc](#kiến-trúc)
+
 ## Tính năng chính
 
 - Đặt vé với khả năng xử lý yêu cầu đồng thời.
