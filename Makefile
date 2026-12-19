@@ -5,12 +5,14 @@ APP_JAR := ./ticket4u-start/target/ticket4u-start-0.0.1-SNAPSHOT.jar
 LOG_DIR := ./logs
 PID_DIR := ./pids
 
+.PHONY: docker-start docker-up docker-stop docker-reinstall docker-remove build \
+	run-8081 run-8082 run-8083 start-instances stop-instances deploy turn-on turn-off benchmark-run
+
 docker-start:
 	docker compose -f $(COMPOSE_FILE) start
 
 docker-up:
-	docker compose -f $(COMPOSE_FILE) down
-	docker compose -f $(COMPOSE_FILE) up -d
+	docker compose -f $(COMPOSE_FILE) up -d --build
 
 docker-stop:
 	docker compose -f $(COMPOSE_FILE) stop
@@ -36,9 +38,15 @@ run-8083:
 
 start-instances:
 	mkdir -p $(LOG_DIR) $(PID_DIR)
-	nohup java -jar $(APP_JAR) --server.port=8081 > $(LOG_DIR)/app-8081.log 2>&1 & echo $$! > $(PID_DIR)/app-8081.pid
-	nohup java -jar $(APP_JAR) --server.port=8082 > $(LOG_DIR)/app-8082.log 2>&1 & echo $$! > $(PID_DIR)/app-8082.pid
-	nohup java -jar $(APP_JAR) --server.port=8083 > $(LOG_DIR)/app-8083.log 2>&1 & echo $$! > $(PID_DIR)/app-8083.pid
+	@for port in 8081 8082 8083; do \
+		file="$(PID_DIR)/app-$$port.pid"; \
+		if [ -f "$$file" ] && kill -0 "$$(cat "$$file")" 2>/dev/null; then \
+			echo "App on $$port is already running."; \
+			continue; \
+		fi; \
+		nohup java -jar $(APP_JAR) --server.address=0.0.0.0 --server.port=$$port > "$(LOG_DIR)/app-$$port.log" 2>&1 & \
+		echo $$! > "$$file"; \
+	done
 
 stop-instances:
 	@for file in $(PID_DIR)/*.pid; do \
@@ -48,7 +56,20 @@ stop-instances:
 		fi; \
 	done
 
-deploy: docker-start build start-instances
+deploy:
+	$(MAKE) stop-instances
+	$(MAKE) docker-up
+	$(MAKE) build
+	$(MAKE) start-instances
+
+turn-on:
+	@test -f "$(APP_JAR)" || { echo "Missing app JAR. Run make deploy first." >&2; exit 1; }
+	$(MAKE) docker-start
+	$(MAKE) start-instances
+
+turn-off:
+	$(MAKE) stop-instances
+	$(MAKE) docker-stop
 
 benchmark-run:
 	bash benchmark/apache-jmeter-5.6.3/bin/jmeter.sh

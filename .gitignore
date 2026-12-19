@@ -12,3 +12,5 @@ ticket4.log
 ticket4.pid
 logs
 pids
+jmeter.log
+benchmark/jmeter-report/
