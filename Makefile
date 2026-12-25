@@ -6,7 +6,7 @@ LOG_DIR := ./logs
 PID_DIR := ./pids
 
 .PHONY: docker-start docker-up docker-stop docker-reinstall docker-remove build \
-	run-8081 run-8082 run-8083 start-instances stop-instances deploy turn-on turn-off benchmark-run
+	run-8081 run-8082 run-8083 start-instances stop-instances deploy demo demo-stop turn-on turn-off benchmark-run
 
 docker-start:
 	docker compose -f $(COMPOSE_FILE) start
@@ -49,25 +49,29 @@ start-instances:
 	done
 
 stop-instances:
-	@for file in $(PID_DIR)/*.pid; do \
-		if [ -f "$$file" ]; then \
-			kill $$(cat "$$file") 2>/dev/null || true; \
-			rm -f "$$file"; \
-		fi; \
-	done
+	bash scripts/stop-instances.sh
+
+demo:
+	bash scripts/demo.sh start
+
+demo-stop:
+	bash scripts/demo.sh stop
 
 deploy:
+	$(MAKE) demo-stop
 	$(MAKE) stop-instances
 	$(MAKE) docker-up
 	$(MAKE) build
 	$(MAKE) start-instances
 
 turn-on:
+	$(MAKE) demo-stop
 	@test -f "$(APP_JAR)" || { echo "Missing app JAR. Run make deploy first." >&2; exit 1; }
 	$(MAKE) docker-start
 	$(MAKE) start-instances
 
 turn-off:
+	$(MAKE) demo-stop
 	$(MAKE) stop-instances
 	$(MAKE) docker-stop
 
