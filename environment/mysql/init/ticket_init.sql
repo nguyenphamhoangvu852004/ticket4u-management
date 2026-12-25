@@ -98,3 +98,18 @@ CREATE TABLE IF NOT EXISTS `ticket4u`.`ticket_order_details_202502` (
     KEY order_number (order_number),
     KEY ticket_item_id (ticket_item_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'order table';
+
+-- 5. create table ticket_order_202612
+CREATE TABLE IF NOT EXISTS `ticket4u`.`ticket_order_202612`(
+   id INT(8) NOT NULL AUTO_INCREMENT COMMENT 'Unique ticket sales ID',
+     order_number VARCHAR(50) NOT NULL COMMENT 'Unique order number',
+     total_amount DECIMAL(10,3) NOT NULL COMMENT 'Total payment amount',
+     terminal_id VARCHAR(20) NOT NULL COMMENT 'ID of the sales terminal',
+     order_date TIMESTAMP NOT NULL COMMENT 'Date and time of the ticket purchase',
+     order_notes VARCHAR(100) NULL DEFAULT 'None' COMMENT 'Additional notes for the order',
+     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Timestamp of the last update',
+     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Creation timestamp',
+     PRIMARY KEY (id) USING BTREE,
+     UNIQUE KEY order_number (order_number),
+     KEY order_date (order_date)
+)  ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'order table 202612';
